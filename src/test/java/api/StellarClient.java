@@ -6,9 +6,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
@@ -30,10 +28,8 @@ public class StellarClient {
 
     @Step("Войти в систему")
     public Response login(String email, String password) {
-        Map<String, String> body = new HashMap<>();
-        body.put("email", email);
-        body.put("password", password);
-        return spec().body(body).post("/api/auth/login");
+        LoginRequest loginRequest = new LoginRequest(email, password);
+        return spec().body(loginRequest).post("/api/auth/login");
     }
 
     @Step("Удалить пользователя")
@@ -48,14 +44,11 @@ public class StellarClient {
 
     @Step("Создать заказ")
     public Response createOrder(String token, List<String> ingredients) {
-        Map<String, Object> body = new HashMap<>();
-        if (ingredients != null) {
-            body.put("ingredients", ingredients);
-        }
+        OrderRequest orderRequest = new OrderRequest(ingredients);
         RequestSpecification request = spec();
         if (token != null) {
             request = request.header("Authorization", token);
         }
-        return request.body(body).post("/api/orders");
+        return request.body(orderRequest).post("/api/orders");
     }
 }

@@ -9,6 +9,9 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
+import static org.apache.http.HttpStatus.SC_INTERNAL_SERVER_ERROR;
+import static org.apache.http.HttpStatus.SC_OK;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -41,7 +44,7 @@ public class CreateOrderTest {
         Boolean success = response.path("success");
         Object orderNumber = response.path("order.number");
 
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(success);
         assertNotNull(orderNumber);
     }
@@ -51,7 +54,7 @@ public class CreateOrderTest {
     public void createOrderWithoutAuthReturns200() {
         Response response = client.createOrder(null, ingredients);
 
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
     }
 
     @Test
@@ -60,7 +63,7 @@ public class CreateOrderTest {
         Response response = client.createOrder(token, null);
         String message = response.path("message");
 
-        assertEquals(400, response.statusCode());
+        assertEquals(SC_BAD_REQUEST, response.statusCode());
         assertEquals("Ingredient ids must be provided", message);
     }
 
@@ -69,6 +72,6 @@ public class CreateOrderTest {
     public void createOrderWithInvalidHashReturns500() {
         Response response = client.createOrder(token, Arrays.asList("invalidHash123", "invalidHash456"));
 
-        assertEquals(500, response.statusCode());
+        assertEquals(SC_INTERNAL_SERVER_ERROR, response.statusCode());
     }
 }

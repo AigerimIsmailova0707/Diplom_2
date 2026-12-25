@@ -6,6 +6,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.apache.http.HttpStatus.SC_FORBIDDEN;
+import static org.apache.http.HttpStatus.SC_OK;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -35,7 +37,7 @@ public class CreateUserTest {
         token = response.path("accessToken");
         Boolean success = response.path("success");
 
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(success);
         assertNotNull(token);
     }
@@ -49,7 +51,7 @@ public class CreateUserTest {
         Response second = client.createUser(user);
         String message = second.path("message");
 
-        assertEquals(403, second.statusCode());
+        assertEquals(SC_FORBIDDEN, second.statusCode());
         assertEquals("User already exists", message);
     }
 
@@ -82,7 +84,7 @@ public class CreateUserTest {
         token = response.path("accessToken");
         String message = response.path("message");
 
-        assertEquals(403, response.statusCode());
+        assertEquals(SC_FORBIDDEN, response.statusCode());
         assertEquals("Email, password and name are required fields", message);
     }
 }
